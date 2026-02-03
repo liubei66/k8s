@@ -58,3 +58,51 @@ rm -rf /var/lib/etcd/
 rm -rf /var/lib/cni/
 rm -rf /etc/cni/net.d/
 rm -rf ~/.kube/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+####k3s#########
+
+helm install cilium cilium/cilium \
+--namespace kube-system \
+--set bpf.datapathMode=veth \
+--set ipam.mode=kubernetes \
+--set bpf.enabled=true \
+--set enableIPv4BIGTCP=true \
+--set enableIPv6BIGTCP=true \
+--set bpf.masquerade=true \
+--set bpf.distributedLRU.enabled=true \
+--set ipvlan.mode=l3 \
+--set enableIPv4=true \
+--set routingMode=native \
+--set ipv4NativeRoutingCIDR=192.168.110.0/24 \
+--set enableIPv4Masquerade=true \
+--set kubeProxyReplacement=true \
+--set k8sServiceHost=192.168.2.2 \
+--set k8sServicePort=6443 \
+--set hubble.enabled=false \
+--set prometheus.enabled=false \
+--set operator.prometheus.enabled=false \
+--set l7Proxy=false \
+--set encryption.enabled=false \
+--set operator.enabled=false \
+--set devices='{eth1,eth0,br-lan}' \
+--set resources.requests.cpu=100m \
+--set resources.requests.memory=128Mi \
+--set resources.limits.cpu=500m \
+--set resources.limits.memory=512Mi
+
+
+NAMESPACE="cilium-secrets"
+kubectl get ns $NAMESPACE -o json | jq '.spec.finalizers = []' | kubectl replace --raw "/api/v1/namespaces/$NAMESPACE/finalize" -f -
