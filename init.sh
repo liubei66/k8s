@@ -7,8 +7,6 @@ kubeadm init \
   --apiserver-advertise-address=192.168.2.101
 
 
-
-
 helm repo add cilium https://helm.cilium.io
 
 helm install cilium cilium/cilium \
@@ -61,20 +59,9 @@ rm -rf ~/.kube/
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 ####k3s#########
 
-helm upgrade cilium cilium/cilium \
+helm install cilium cilium/cilium \
 --namespace kube-system \
 --set bpf.datapathMode=veth \
 --set ipam.mode=kubernetes \
@@ -89,6 +76,7 @@ helm upgrade cilium cilium/cilium \
 --set ipv4NativeRoutingCIDR="198.18.0.1/16" \
 --set enableIPv4Masquerade=true \
 --set kubeProxyReplacement=true \
+--set k8sNetworkPolicy.enabled=false \
 --set k8sServiceHost=192.168.2.2 \
 --set k8sServicePort=6443 \
 --set hubble.enabled=false \
@@ -97,7 +85,7 @@ helm upgrade cilium cilium/cilium \
 --set l7Proxy=false \
 --set encryption.enabled=false \
 --set operator.enabled=false \
---set devices='{eth0,br-lan,nikki}' \
+--set devices='{eth0,br-lan}' \
 --set resources.requests.cpu=100m \
 --set resources.requests.memory=128Mi \
 --set resources.limits.cpu=500m \
